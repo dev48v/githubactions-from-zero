@@ -17,3 +17,19 @@ python-dotenv>=1.0
 # single-threaded and not secure for production. Gunicorn spawns multiple
 # worker processes to handle concurrent requests.
 gunicorn>=22.0
+
+# STEP 3: Testing dependencies — the tools CI uses to verify your code works.
+
+# WHY pytest: The most popular Python testing framework. Simpler syntax than
+# unittest (no class boilerplate needed), powerful fixtures, and great plugins.
+pytest>=8.0
+
+# WHY pytest-django: Integrates pytest with Django. Provides the Django test
+# client, database fixtures, and settings configuration. Without it, pytest
+# can't import Django models or views.
+pytest-django>=4.8
+
+# WHY pytest-cov: Generates code coverage reports. Shows which lines of code
+# are executed during tests and which are not. CI uses this to ensure you're
+# actually testing your code, not just importing it.
+pytest-cov>=5.0
