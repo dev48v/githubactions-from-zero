@@ -1,0 +1,19 @@
+# STEP 1: Core dependencies — the minimum packages to run the Django API.
+
+# WHY django: The web framework. Handles URL routing, request/response,
+# middleware, and configuration. We use Django 5.1+ for the latest features.
+django>=5.1
+
+# WHY requests: Makes HTTP calls to the GNews API. The most popular Python
+# HTTP library — simple API, handles redirects, timeouts, and errors.
+requests>=2.31
+
+# WHY python-dotenv: Loads environment variables from .env files. Keeps
+# secrets (API keys, Django SECRET_KEY) out of source code. In CI, we set
+# env vars directly in the workflow YAML instead of using .env.
+python-dotenv>=1.0
+
+# WHY gunicorn: Production WSGI server. Django's built-in runserver is
+# single-threaded and not secure for production. Gunicorn spawns multiple
+# worker processes to handle concurrent requests.
+gunicorn>=22.0
