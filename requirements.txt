@@ -33,3 +33,11 @@ pytest-django>=4.8
 # are executed during tests and which are not. CI uses this to ensure you're
 # actually testing your code, not just importing it.
 pytest-cov>=5.0
+
+# STEP 5: Linting dependency — catches code style issues and potential bugs.
+
+# WHY flake8: A static analysis tool that checks Python code for style violations
+# (PEP 8), unused imports, undefined variables, and other common mistakes.
+# It runs WITHOUT executing your code — it reads the source files and reports
+# issues. Fast, reliable, and catches bugs that tests miss.
+flake8>=7.0

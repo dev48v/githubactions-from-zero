@@ -58,6 +58,18 @@ jobs:
       - name: Install dependencies
         run: pip install -r requirements.txt
 
+      # STEP 5: Lint the code — catch style issues and potential bugs
+      # WHY: Linting catches bugs that tests MISS — undefined variables, unused
+      # imports, syntax errors, style violations. It runs BEFORE tests because
+      # there's no point running a 5-minute test suite if the code has a syntax
+      # error. Think of it as a spell-checker for code.
+      #
+      # WHY we specify directories: We only lint OUR code (news/, tests/, config/),
+      # not third-party code (venv/) or generated files. The setup.cfg file
+      # configures which rules to apply and which to ignore.
+      - name: Lint with flake8
+        run: flake8 news/ tests/ config/
+
       # STEP 4: Run the test suite with coverage reporting
       # WHY: This is the CORE of CI — run ALL tests on every push. If any test
       # fails, the entire workflow fails, and GitHub shows a red X on the commit.
