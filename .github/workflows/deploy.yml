@@ -26,6 +26,23 @@ jobs:
   deploy:
     runs-on: ubuntu-latest
 
+    # STEP 10: Environment with protection rules.
+    # WHY: GitHub Environments let you:
+    #   1. Require manual approval before deploys run (prevent accidental deploys)
+    #   2. Restrict which branches can trigger deploys (only main, not feature branches)
+    #   3. Scope secrets to this environment (separate from repo-level secrets)
+    #   4. View deployment history in the GitHub UI (who deployed what, when)
+    #
+    # WHY url: This URL appears as a clickable "View deployment" link in GitHub's
+    #      deployments tab and on PR merge messages. It points to the live app
+    #      so reviewers can quickly verify the deployment worked.
+    #
+    # To set up: GitHub → Settings → Environments → New environment → "production"
+    # Then add protection rules: Required reviewers, Wait timer, Deployment branches.
+    environment:
+      name: production
+      url: https://django-from-zero.onrender.com
+
     steps:
       # STEP 9a: Trigger Render deploy hook
       # WHY: Render provides a "deploy hook URL" — a special URL that triggers
