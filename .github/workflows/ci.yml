@@ -30,6 +30,26 @@ jobs:
     # 'latest' automatically uses the newest Ubuntu LTS version.
     runs-on: ubuntu-latest
 
+    # STEP 6: Matrix strategy — test on multiple Python versions IN PARALLEL.
+    # WHY: Your app might work on Python 3.12 but break on 3.10 (different
+    #      syntax, different standard library behavior, different default
+    #      encodings). Matrix testing catches version-specific bugs.
+    #
+    #      GitHub runs all matrix combinations IN PARALLEL — 3 versions take
+    #      the same wall-clock time as 1 version, not 3x longer. Free plan
+    #      allows up to 20 concurrent jobs.
+    strategy:
+      matrix:
+        # WHY quoted strings: YAML parses unquoted 3.10 as the FLOAT 3.1
+        # (trailing zero gets dropped). This is a classic GitHub Actions gotcha.
+        # Always quote version numbers to keep them as strings.
+        python-version: ['3.10', '3.11', '3.12']
+      # WHY fail-fast: false: By default, if Python 3.10 fails, GitHub CANCELS
+      # the 3.11 and 3.12 runs immediately. With fail-fast: false, ALL versions
+      # run to completion. This shows you the FULL picture — maybe the bug only
+      # affects 3.10, or maybe it affects all versions. You need to know.
+      fail-fast: false
+
     steps:
       # STEP 2a: Check out the code
       # WHY: The runner starts as a CLEAN virtual machine with NOTHING on it —
@@ -46,10 +66,14 @@ jobs:
       # This ensures your CI environment matches your development environment.
       # A test that passes on 3.12 might fail on 3.10 (different syntax,
       # different standard library behavior).
-      - name: Set up Python
+      # STEP 6: Use the matrix variable to install the correct Python version.
+      # WHY ${{ matrix.python-version }}: This expression is replaced at runtime
+      # with each value from the matrix (3.10, 3.11, 3.12). GitHub creates
+      # THREE parallel jobs, each with a different Python version.
+      - name: Set up Python ${{ matrix.python-version }}
         uses: actions/setup-python@v5
         with:
-          python-version: '3.12'
+          python-version: ${{ matrix.python-version }}
 
       # STEP 2c: Install dependencies
       # WHY: Just like on your laptop, the runner needs to install packages
