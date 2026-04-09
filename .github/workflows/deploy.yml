@@ -1,0 +1,55 @@
+# ============================================================
+# STEP 9: Deploy workflow — Continuous Deployment to Render
+# ============================================================
+# WHY: This is the "CD" in CI/CD — Continuous Deployment. After CI proves
+#      the code works (tests pass, lint clean), this workflow tells Render
+#      to pull the latest code and rebuild the app. No manual deployment,
+#      no "I forgot to deploy" problems, no SSH into servers.
+#
+# WHY a SEPARATE workflow from ci.yml:
+#      1. CI runs on every branch. Deploy runs ONLY on main.
+#      2. CI is fast feedback (~1 min). Deploy is a heavier operation (~3 min).
+#      3. Separation of concerns — easier to debug when things go wrong.
+#      4. You can disable deploys without touching CI (just delete this file).
+# ============================================================
+
+name: Deploy to Render
+
+# WHY: Only deploy when code is pushed to main — NEVER on feature branches
+# or PRs. Feature branches might have half-finished code that would break
+# production. Code reaches main only after CI passes on the PR (Step 8).
+on:
+  push:
+    branches: [main, master]
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      # STEP 9a: Trigger Render deploy hook
+      # WHY: Render provides a "deploy hook URL" — a special URL that triggers
+      # a new deployment when you send a POST request to it. This is simpler
+      # than using Render's full API (which requires API keys and complex
+      # request bodies). One curl command = one deployment.
+      #
+      # WHY secrets.RENDER_DEPLOY_HOOK_URL: The hook URL is stored as a GitHub
+      # Secret, NOT hardcoded, because:
+      # 1. Anyone with this URL can trigger a deploy of your app
+      # 2. Secrets are encrypted at rest and masked in logs
+      # 3. Different forks can have different deploy targets
+      # To set this up: GitHub → Settings → Secrets → New repository secret
+      - name: Trigger Render deploy
+        run: |
+          curl -X POST "${{ secrets.RENDER_DEPLOY_HOOK_URL }}"
+
+      # STEP 9b: Log the deployment trigger
+      # WHY: A confirmation message in the CI logs. In a production pipeline,
+      # you'd poll Render's API to wait for the deploy to complete and verify
+      # it succeeded. For this learning project, we keep it simple.
+      #
+      # WHY github.sha: This is the commit hash that triggered the deploy.
+      # Logging it creates an audit trail — you can always trace a deployment
+      # back to the exact code that was deployed.
+      - name: Log deployment trigger
+        run: echo "Deployment triggered for commit ${{ github.sha }}"
