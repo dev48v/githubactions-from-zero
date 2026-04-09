@@ -75,6 +75,32 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
 
+      # STEP 7: Cache pip dependencies — avoid re-downloading on every run.
+      # WHY: Without caching, pip downloads Django, requests, pytest, etc. from
+      # PyPI on EVERY single CI run. That's ~30 seconds wasted each time.
+      # Caching stores downloaded packages between runs, cutting install time
+      # to ~5 seconds. On paid runners, this also saves money.
+      - name: Cache pip dependencies
+        uses: actions/cache@v4
+        with:
+          # WHY this path: This is where pip stores downloaded package wheels
+          # on Ubuntu. We cache the download cache, not installed site-packages,
+          # because the download cache works across Python versions.
+          path: ~/.cache/pip
+          # WHY this key structure:
+          # - runner.os: Different OS = different binary packages = different cache
+          # - matrix.python-version: Different Python = different wheel compatibility
+          # - hashFiles: If requirements.txt changes, the hash changes, the old
+          #   cache is invalidated, and pip downloads fresh packages.
+          key: ${{ runner.os }}-pip-${{ matrix.python-version }}-${{ hashFiles('requirements.txt') }}
+          # WHY restore-keys: If the exact key doesn't match (e.g., you added a
+          # new dependency and the hash changed), try to restore a PARTIAL match.
+          # Most packages are still cached, so pip only downloads the new one.
+          # This is the "best effort" fallback.
+          restore-keys: |
+            ${{ runner.os }}-pip-${{ matrix.python-version }}-
+            ${{ runner.os }}-pip-
+
       # STEP 2c: Install dependencies
       # WHY: Just like on your laptop, the runner needs to install packages
       # before running your code. pip reads requirements.txt and installs
