@@ -14,10 +14,20 @@
 # checks. A clear name helps when you have multiple workflows later.
 name: CI
 
-# WHY 'on: push': This workflow runs every time you push code to the main
-# branch. Later (Step 8) we'll add pull_request triggers too.
+# STEP 8: Run CI on both push AND pull_request events.
+# WHY both triggers:
+#   - push: Runs when code LANDS on main. "Did the merge break anything?" (reactive)
+#   - pull_request: Runs BEFORE code lands on main — on the PR itself.
+#     "WILL this merge break anything?" (proactive)
+#
+# Combined with branch protection rules (Settings → Branches → Add rule),
+# you can BLOCK merging a PR until all CI checks pass. This guarantees that
+# the main branch is ALWAYS in a working state. This is the single most
+# impactful thing you can do for code quality.
 on:
   push:
+    branches: [main, master]
+  pull_request:
     branches: [main, master]
 
 # WHY 'jobs': A workflow contains one or more jobs. Each job runs on a fresh
