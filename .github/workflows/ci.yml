@@ -1,0 +1,71 @@
+# ============================================================
+# STEP 2: Your first GitHub Actions workflow — Continuous Integration
+# ============================================================
+# WHY: Instead of running tests manually on your laptop, GitHub Actions runs
+#      them automatically every time you push code. This catches bugs BEFORE
+#      they reach production. This is called Continuous Integration (CI).
+#
+# HOW IT WORKS: When you push code to GitHub, GitHub reads this YAML file,
+#      spins up a fresh virtual machine (called a "runner"), and executes
+#      the steps defined below. If any step fails, the commit gets a red X.
+# ============================================================
+
+# WHY 'name': This appears in the GitHub Actions tab and on commit status
+# checks. A clear name helps when you have multiple workflows later.
+name: CI
+
+# WHY 'on: push': This workflow runs every time you push code to the main
+# branch. Later (Step 8) we'll add pull_request triggers too.
+on:
+  push:
+    branches: [main, master]
+
+# WHY 'jobs': A workflow contains one or more jobs. Each job runs on a fresh
+# virtual machine. Jobs run in parallel by default, but you can add
+# dependencies between them with 'needs:'.
+jobs:
+  build:
+    # WHY 'runs-on: ubuntu-latest': GitHub provides free Linux, macOS, and
+    # Windows runners. Ubuntu is the cheapest and fastest for Python projects.
+    # 'latest' automatically uses the newest Ubuntu LTS version.
+    runs-on: ubuntu-latest
+
+    steps:
+      # STEP 2a: Check out the code
+      # WHY: The runner starts as a CLEAN virtual machine with NOTHING on it —
+      # not even your code. actions/checkout clones your repository onto the
+      # runner so later steps can access your files. Without this step,
+      # `pip install -r requirements.txt` would fail because requirements.txt
+      # doesn't exist on the runner yet.
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      # STEP 2b: Install Python
+      # WHY: The runner has Python pre-installed, but the version might not
+      # match yours. actions/setup-python lets you pin the exact version.
+      # This ensures your CI environment matches your development environment.
+      # A test that passes on 3.12 might fail on 3.10 (different syntax,
+      # different standard library behavior).
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      # STEP 2c: Install dependencies
+      # WHY: Just like on your laptop, the runner needs to install packages
+      # before running your code. pip reads requirements.txt and installs
+      # everything listed there (Django, requests, etc.).
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      # STEP 2d: Verify Django setup
+      # WHY: A quick sanity check — can Django actually start? The `check`
+      # command runs Django's system checks (missing settings, security
+      # issues, misconfigured apps). If this fails, something is wrong
+      # with the project setup, and there's no point running tests.
+      - name: Verify Django setup
+        run: python manage.py check
+        env:
+          SECRET_KEY: ci-test-secret-key-not-for-production
+          DEBUG: 'True'
+          ALLOWED_HOSTS: localhost
